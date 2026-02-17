@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Editor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="toolbar">
+        <span id="file-name">Untitled</span>
+        <div class="layout-controls">
+            <button id="btn-split" class="active">Split</button>
+            <button id="btn-editor">Editor</button>
+            <button id="btn-preview">Preview</button>
+        </div>
+    </div>
+    <div class="container">
+        <textarea id="editor" placeholder="Type Markdown here... (press / for symbols)"></textarea>
+        <div id="resizer" class="resizer"></div>
+        <div id="preview"></div>
+    </div>
+    <div id="snippet-popup" class="snippet-popup"></div>
+    <script src="./node_modules/marked/lib/marked.umd.js"></script>
+    <script src="./renderer.js"></script>
+</body>
+</html>

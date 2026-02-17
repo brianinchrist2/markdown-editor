@@ -1,0 +1,136 @@
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    font-family: sans-serif;
+}
+
+.toolbar {
+    background-color: #f0f0f0;
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.layout-controls {
+    display: flex;
+    gap: 5px;
+}
+
+.layout-controls button {
+    padding: 5px 10px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    background: #fff;
+    border-radius: 3px;
+}
+
+.layout-controls button.active {
+    background: #e0e0e0;
+    font-weight: bold;
+}
+
+#file-name {
+    font-style: italic;
+    color: #666;
+}
+
+.container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.resizer {
+    width: 6px;
+    cursor: col-resize;
+    background-color: #eee;
+    transition: background-color 0.2s;
+}
+
+.resizer:hover {
+    background-color: #ccc;
+}
+
+#editor, #preview {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#editor {
+    width: 50%;
+    border: none;
+    resize: none;
+    outline: none;
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#preview {
+    flex: 1;
+    background-color: #fff;
+}
+
+/* Layout modes */
+.mode-editor #preview, .mode-editor #resizer { display: none; }
+.mode-editor #editor { width: 100%; }
+
+.mode-preview #editor, .mode-preview #resizer { display: none; }
+.mode-preview #preview { width: 100%; }
+
+/* Basic Markdown Styling for Preview */
+#preview h1, #preview h2, #preview h3 { margin-top: 0; }
+#preview code { background-color: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+#preview pre { background-color: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; }
+#preview blockquote { border-left: 4px solid #ccc; margin: 0; padding-left: 10px; color: #666; }
+#preview img { max-width: 100%; }
+
+/* Markdown Snippet Popup */
+.snippet-popup {
+    position: absolute;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    min-width: 250px;
+    display: none;
+}
+
+.snippet-popup.show {
+    display: block;
+}
+
+.snippet-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.snippet-item:hover, .snippet-item.selected {
+    background-color: #e8f0fe;
+}
+
+.snippet-item .label {
+    font-family: monospace;
+    font-weight: bold;
+    color: #333;
+}
+
+.snippet-item .desc {
+    font-size: 12px;
+    color: #666;
+}
