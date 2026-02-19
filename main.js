@@ -30,6 +30,13 @@ function createMenu(win) {
                         win.webContents.send('menu-save-as');
                     }
                 },
+                {
+                    label: 'Export to PDF',
+                    accelerator: 'CmdOrCtrl+Shift+P',
+                    click: () => {
+                        win.webContents.send('menu-export-pdf');
+                    }
+                },
                 { type: 'separator' },
                 { role: 'quit' }
             ]
@@ -145,6 +152,31 @@ ipcMain.handle('auto-save', async (event, { filePath, content }) => {
         return { success: true };
     } catch (error) {
         console.error('Failed to auto-save:', error);
+        return { success: false, error: error.message };
+    }
+});
+
+// Handle PDF export request
+ipcMain.handle('export-pdf', async (event, htmlContent) => {
+    const { canceled, filePath } = await dialog.showSaveDialog({
+        filters: [{ name: 'PDF', extensions: ['pdf'] }],
+        defaultPath: 'document.pdf'
+    });
+
+    if (canceled || !filePath) {
+        return { canceled: true };
+    }
+
+    try {
+        const win = BrowserWindow.getFocusedWindow();
+        const data = await win.webContents.printToPDF({
+            printBackground: true,
+            pageSize: 'A4'
+        });
+        fs.writeFileSync(filePath, data);
+        return { success: true, filePath };
+    } catch (error) {
+        console.error('Failed to export PDF:', error);
         return { success: false, error: error.message };
     }
 });

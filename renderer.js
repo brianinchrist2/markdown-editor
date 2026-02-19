@@ -6,6 +6,7 @@ const resizer = document.getElementById('resizer');
 const btnSplit = document.getElementById('btn-split');
 const btnEditor = document.getElementById('btn-editor');
 const btnPreview = document.getElementById('btn-preview');
+const btnPdf = document.getElementById('btn-pdf');
 const snippetPopup = document.getElementById('snippet-popup');
 
 // Markdown snippets data
@@ -257,3 +258,16 @@ const handleSaveAsFile = async () => {
 window.electronAPI.onMenuOpen(handleOpenFile);
 window.electronAPI.onMenuSave(handleSaveFile);
 window.electronAPI.onMenuSaveAs(handleSaveAsFile);
+
+// PDF Export
+const handleExportPDF = async () => {
+    const htmlContent = preview.innerHTML;
+    const result = await window.electronAPI.exportPDF(htmlContent);
+    
+    if (result.success) {
+        console.log('PDF exported successfully');
+    }
+};
+
+btnPdf.addEventListener('click', handleExportPDF);
+window.electronAPI.onMenuExportPDF(handleExportPDF);
