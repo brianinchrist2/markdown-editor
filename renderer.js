@@ -6,7 +6,12 @@ const resizer = document.getElementById('resizer');
 const btnSplit = document.getElementById('btn-split');
 const btnEditor = document.getElementById('btn-editor');
 const btnPreview = document.getElementById('btn-preview');
+const btnExport = document.getElementById('btn-export');
+const exportPopup = document.getElementById('export-popup');
+const optPdf = document.getElementById('opt-pdf');
+const optEpub = document.getElementById('opt-epub');
 const snippetPopup = document.getElementById('snippet-popup');
+
 
 // Markdown snippets data
 const markdownSnippets = [
@@ -257,3 +262,57 @@ const handleSaveAsFile = async () => {
 window.electronAPI.onMenuOpen(handleOpenFile);
 window.electronAPI.onMenuSave(handleSaveFile);
 window.electronAPI.onMenuSaveAs(handleSaveAsFile);
+
+// Export Handlers
+const handleExportPDF = async () => {
+    const markdownText = editor.value;
+    const htmlContent = marked.parse(markdownText);
+    const result = await window.electronAPI.exportPDF(htmlContent);
+    if (!result.canceled) {
+        console.log('PDF exported to:', result.filePath);
+    }
+};
+
+const handleExportEPUB = async () => {
+    const markdownText = editor.value;
+    const htmlContent = marked.parse(markdownText);
+    const title = currentFilePath ? currentFilePath.split(/[\\/]/).pop().replace(/\.[^/.]+$/, "") : 'Untitled';
+    const result = await window.electronAPI.exportEPUB(htmlContent, title);
+    if (!result.canceled) {
+        console.log('EPUB exported to:', result.filePath);
+    }
+};
+
+window.electronAPI.onMenuExportPDF(handleExportPDF);
+window.electronAPI.onMenuExportEPUB(handleExportEPUB);
+
+// Export Button Logic
+btnExport.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = btnExport.getBoundingClientRect();
+    // Position the popup relative to the button
+    // The popup is absolute positioned, so we need to set left/top
+    // Assuming simple layout for now
+    exportPopup.style.left = `${rect.left}px`;
+    exportPopup.style.top = `${rect.bottom + 5}px`;
+    exportPopup.classList.toggle('show');
+});
+
+// Use event delegation or direct listeners for popup items
+document.getElementById('opt-pdf').addEventListener('click', () => {
+    handleExportPDF();
+    exportPopup.classList.remove('show');
+});
+
+document.getElementById('opt-epub').addEventListener('click', () => {
+    handleExportEPUB();
+    exportPopup.classList.remove('show');
+});
+
+// Close export popup when clicking outside
+document.addEventListener('click', (e) => {
+    if (exportPopup.classList.contains('show') && !exportPopup.contains(e.target) && e.target !== btnExport) {
+        exportPopup.classList.remove('show');
+    }
+});
+

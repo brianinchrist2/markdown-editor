@@ -13,15 +13,28 @@
             <button id="btn-split" class="active">Split</button>
             <button id="btn-editor">Editor</button>
             <button id="btn-preview">Preview</button>
+            <button id="btn-export">Export</button>
         </div>
     </div>
     <div class="container">
+
         <textarea id="editor" placeholder="Type Markdown here... (press / for symbols)"></textarea>
         <div id="resizer" class="resizer"></div>
         <div id="preview"></div>
     </div>
     <div id="snippet-popup" class="snippet-popup"></div>
+    <div id="export-popup" class="snippet-popup" style="min-width: 150px;">
+        <div class="snippet-item" id="opt-pdf">
+            <span class="label">PDF</span>
+            <span class="desc">Portable Document Format</span>
+        </div>
+        <div class="snippet-item" id="opt-epub">
+            <span class="label">EPUB</span>
+            <span class="desc">eBook Format</span>
+        </div>
+    </div>
     <script src="./node_modules/marked/lib/marked.umd.js"></script>
+
     <script src="./renderer.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, Menu, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const nodepub = require('nodepub');
 
 function createMenu(win) {
     const isMac = process.platform === 'darwin';
@@ -31,9 +32,23 @@ function createMenu(win) {
                     }
                 },
                 { type: 'separator' },
+                {
+                    label: 'Export to PDF',
+                    click: () => {
+                        win.webContents.send('menu-export-pdf');
+                    }
+                },
+                {
+                    label: 'Export to EPUB',
+                    click: () => {
+                        win.webContents.send('menu-export-epub');
+                    }
+                },
+                { type: 'separator' },
                 { role: 'quit' }
             ]
         },
+
         {
             label: 'Edit',
             submenu: [
@@ -148,3 +163,98 @@ ipcMain.handle('auto-save', async (event, { filePath, content }) => {
         return { success: false, error: error.message };
     }
 });
+
+// Ensure default cover exists for EPUB
+const userDataPath = app.getPath('userData');
+const defaultCoverPath = path.join(userDataPath, 'default_cover.png');
+if (!fs.existsSync(defaultCoverPath)) {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+    fs.writeFileSync(defaultCoverPath, png);
+}
+
+// Handle PDF Export
+ipcMain.handle('export-pdf', async (event, htmlContent) => {
+    const { canceled, filePath } = await dialog.showSaveDialog({
+        title: 'Export to PDF',
+        defaultPath: 'document.pdf',
+        filters: [{ name: 'PDF', extensions: ['pdf'] }]
+    });
+
+    if (canceled) return { canceled: true };
+
+    const win = new BrowserWindow({ show: false });
+    
+    const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: sans-serif; line-height: 1.6; padding: 40px; }
+            img { max-width: 100%; }
+            code { background: #f4f4f4; padding: 2px 4px; border-radius: 4px; }
+            pre { background: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; }
+            blockquote { border-left: 4px solid #ccc; margin: 0; padding-left: 10px; color: #666; }
+            table { border-collapse: collapse; width: 100%; margin-bottom: 1em; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; }
+            a { color: #0366d6; text-decoration: none; }
+        </style>
+    </head>
+    <body>
+        ${htmlContent}
+    </body>
+    </html>`;
+
+    try {
+        await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+        const data = await win.webContents.printToPDF({
+            printBackground: true,
+            pageSize: 'A4'
+        });
+        fs.writeFileSync(filePath, data);
+        win.close();
+        return { canceled: false, filePath };
+    } catch (error) {
+        console.error('Failed to export PDF:', error);
+        if (!win.isDestroyed()) win.close();
+        return { canceled: true, error: error.message };
+    }
+});
+
+// Handle EPUB Export
+ipcMain.handle('export-epub', async (event, { htmlContent, title }) => {
+    const { canceled, filePath } = await dialog.showSaveDialog({
+        title: 'Export to EPUB',
+        defaultPath: 'document.epub',
+        filters: [{ name: 'EPUB', extensions: ['epub'] }]
+    });
+
+    if (canceled) return { canceled: true };
+
+    try {
+        const metadata = {
+            id: Date.now().toString(),
+            title: title || 'Untitled',
+            author: 'Markdown Editor User',
+            cover: defaultCoverPath
+        };
+
+        const epub = nodepub.document(metadata);
+        epub.addSection('Content', htmlContent);
+
+        const fileDir = path.dirname(filePath);
+        const fileName = path.basename(filePath, '.epub'); // nodepub adds extension automatically? usually not, but wait.
+
+        // nodepub usage: writeEPUB(folder, filename)
+        // If filename is 'mybook', it creates 'mybook.epub'.
+        // So we should pass the basename without extension.
+        
+        await epub.writeEPUB(fileDir, fileName);
+        
+        return { canceled: false, filePath };
+    } catch (error) {
+        console.error('Failed to export EPUB:', error);
+        return { canceled: true, error: error.message };
+    }
+});
+
